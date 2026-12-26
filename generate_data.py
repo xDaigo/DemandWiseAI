@@ -25,7 +25,7 @@ for day_number, date in enumerate(dates):
 
         weekend_bonus = 0
 
-        if date.dayofweek >= 5:
+        if date.day_of_week >= 5:
             weekend_bonus = 6
 
         noise = rng.integers(-4, 5)

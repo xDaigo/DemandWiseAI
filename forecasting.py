@@ -5,6 +5,13 @@ from sklearn.metrics import mean_absolute_error
 def forecast_product(df, product_name):
 
     product_data = df[df["product"] == product_name].copy()
+    
+    if product_data.empty:
+        raise ValueError(f"No sales found for {product_name}.")
+
+    if len(product_data) < 16:
+        raise ValueError("Not enough historical data.")
+
     product_data = product_data.sort_values("date")
 
     first_date = product_data["date"].min()

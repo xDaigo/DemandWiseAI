@@ -2,8 +2,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error
-from math import ceil
 
+from DemandWiseAI.inventory import calculate_inventory
 from forecasting import forecast_product
 
 # 1. Load dataset
@@ -30,7 +30,7 @@ print(f"Cleaned rows: {df.shape[0]}")
 df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
 
 df["day_name"] = df["date"].dt.day_name()
-df["day_of_week"] = df["date"].dt.dayofweek
+df["day_of_week"] = df["date"].dt.day_of_week
 
 # 5. Explore dataset
 print(df.head(2))
@@ -284,7 +284,7 @@ print(f"Testing days: {len(X_test)}")
 # 19. Enhanced model
 
 model_data["is_weekend"] = (
-    model_data["date"].dt.dayofweek >= 5
+    model_data["date"].dt.day_of_week >= 5
 ).astype(int)
 
 X_weekend = model_data[["day_number", "is_weekend"]]
@@ -317,9 +317,10 @@ for product, current_stock in current_stocks.items():
 
     prediction, product_mae = forecast_product(df, product)
 
-    recommended_stock = ceil(max(0, prediction) * 1.10)
-
-    order_quantity = max(0, recommended_stock - current_stock)
+    recommended_stock, order_quantity = calculate_inventory(
+    prediction,
+    current_stock
+)
 
     print(f"\nProduct: {product}")
     print(f"Forecast: {prediction:.2f}")
